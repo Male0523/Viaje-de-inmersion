@@ -1,0 +1,339 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Destino Ideal - Turismo de Inmersión</title>
+    <link rel="stylesheet" href="test.css">
+</head>
+<body>
+    <main class="test-container">
+        <header class="test-header">
+            <h1>Descubre tu Destino Ideal</h1>
+            <p>Responde estas 15 preguntas y descubre qué experiencia de turismo de inmersión se adapta mejor a ti</p>
+            <a href="index.html" class="btn-volver"> Volver al inicio</a>
+        </header>
+
+        <form id="testForm" class="test-form">
+            <!-- Las preguntas se generarán dinámicamente con JavaScript -->
+        </form>
+
+        <div id="resultCard" class="result-card hidden">
+            <h2>Tu Destino Ideal</h2>
+            <div id="resultContent"></div>
+            <div class="botones-resultado">
+                <button type="button" id="retakeTest" class="btn-retake">Volver a hacer el test</button>
+                <a href="index.html" class="btn-home">Volver al inicio</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Datos de destinos y anfitriones
+        const destinos = {
+            amazonas: {
+                nombre: "Amazonas",
+                anfitrion: "Don Miguel, guardián de la selva",
+                descripcion: "¡La majestuosa selva amazónica te espera! Con Don Miguel descubrirás los secretos ancestrales de la naturaleza más biodiversa del planeta."
+            },
+            guajira: {
+                nombre: "Guajira",
+                anfitrion: "Comunidad Wayuu con Ana María",
+                descripcion: "Las hermosas playas desérticas y la rica cultura Wayuu serán tu hogar. Ana María te guiará en un viaje único por las tradiciones de su pueblo."
+            },
+            sierraNevada: {
+                nombre: "Sierra Nevada", 
+                anfitrion: "Hermanos Arhuacos",
+                descripcion: "Las místicas montañas de la Sierra Nevada te conectarán con la sabiduría ancestral de los Arhuacos."
+            },
+            ejeCafetero: {
+                nombre: "Eje Cafetero",
+                anfitrion: "Familia cafetera Gómez",
+                descripcion: "Sumérgete en el aroma del mejor café del mundo junto a la cálida Familia Gómez."
+            },
+            caqueta: {
+                nombre: "Caquetá",
+                anfitrion: "Doña Luz, protectora del río",
+                descripcion: "Descubre la magia de los ríos y la selva del Caquetá con la sabiduría de Doña Luz."
+            },
+            putumayo: {
+                nombre: "Putumayo",
+                anfitrion: "Shamán Yair",
+                descripcion: "Explora la medicina ancestral y la conexión espiritual con la naturaleza junto al Shamán Yair."
+            },
+            boyaca: {
+                nombre: "Boyacá",
+                anfitrion: "Don Jorge, campesino boyacense",
+                descripcion: "Vive la autenticidad de la cultura campesina boyacense con la hospitalidad de Don Jorge."
+            },
+            narino: {
+                nombre: "Nariño",
+                anfitrion: "María José, artesana de Pasto",
+                descripcion: "Descubre el arte y la cultura del sur con la maestría artesanal de María José."
+            }
+        };
+
+        // Preguntas del test
+        const preguntas = [
+            {
+                pregunta: "Cuando piensas en viajar, ¿qué es lo primero que deseas sentir?",
+                opciones: [
+                    { texto: "El poder de la selva y su misterio", destino: "amazonas" },
+                    { texto: "El calor de la arena y el desierto", destino: "guajira" },
+                    { texto: "La tranquilidad de la montaña sagrada", destino: "sierraNevada" },
+                    { texto: "El olor a café recién hecho", destino: "ejeCafetero" }
+                ]
+            },
+            {
+                pregunta: "¿Con qué momento sueñas más en tu viaje?",
+                opciones: [
+                    { texto: "Navegar por ríos infinitos", destino: "caqueta" },
+                    { texto: "Sentarte bajo las estrellas en el desierto", destino: "guajira" },
+                    { texto: "Participar en un círculo espiritual", destino: "putumayo" },
+                    { texto: "Caminar entre montañas nevadas", destino: "sierraNevada" }
+                ]
+            },
+            {
+                pregunta: "Cuando imaginas compartir con un anfitrión local, ¿qué te emociona más?",
+                opciones: [
+                    { texto: "Aprender a cultivar y cocinar de forma tradicional", destino: "boyaca" },
+                    { texto: "Conocer cómo se teje una mochila wayuu", destino: "guajira" },
+                    { texto: "Recibir la bendición de un chamán", destino: "putumayo" },
+                    { texto: "Caminar con un sabedor indígena de la Sierra", destino: "sierraNevada" }
+                ]
+            },
+            {
+                pregunta: "¿Qué recuerdo te gustaría llevarte en tu maleta?",
+                opciones: [
+                    { texto: "Una artesanía hecha por ti", destino: "narino" },
+                    { texto: "Una bolsa de café recién tostado", destino: "ejeCafetero" },
+                    { texto: "Una historia de vida campesina", destino: "boyaca" },
+                    { texto: "Una fotografía con delfines rosados", destino: "amazonas" }
+                ]
+            },
+            {
+                pregunta: "¿Qué te motiva a viajar?",
+                opciones: [
+                    { texto: "Salir de la rutina con adrenalina", destino: "amazonas" },
+                    { texto: "Conocer culturas distintas a la tuya", destino: "guajira" },
+                    { texto: "Encontrar un espacio para sanar", destino: "putumayo" },
+                    { texto: "Volver a lo sencillo y auténtico", destino: "boyaca" }
+                ]
+            },
+            {
+                pregunta: "¿Cómo quieres terminar cada día del viaje?",
+                opciones: [
+                    { texto: "Escuchando la selva desde una hamaca", destino: "caqueta" },
+                    { texto: "Brindando con café frente a una finca", destino: "ejeCafetero" },
+                    { texto: "Compartiendo historias junto al fuego", destino: "sierraNevada" },
+                    { texto: "Contemplando estrellas en silencio", destino: "guajira" }
+                ]
+            },
+            {
+                pregunta: "¿Qué emoción quieres sentir más fuerte en el viaje?",
+                opciones: [
+                    { texto: "Asombro", destino: "amazonas" },
+                    { texto: "Orgullo cultural", destino: "guajira" },
+                    { texto: "Serenidad", destino: "sierraNevada" },
+                    { texto: "Inspiración", destino: "boyaca" }
+                ]
+            },
+            {
+                pregunta: "¿Qué tipo de experiencia transformaría tu forma de ver la vida?",
+                opciones: [
+                    { texto: "Caminar por la selva con un guía local", destino: "amazonas" },
+                    { texto: "Acompañar a un chamán en un ritual", destino: "putumayo" },
+                    { texto: "Aprender de campesinos que cultivan con amor", destino: "boyaca" },
+                    { texto: "Compartir con artesanos que mantienen tradiciones", destino: "narino" }
+                ]
+            },
+            {
+                pregunta: "¿Cuál de estas imágenes despierta más tu curiosidad?",
+                opciones: [
+                    { texto: "Un río que se pierde en la selva", destino: "caqueta" },
+                    { texto: "Una montaña nevada al amanecer", destino: "sierraNevada" },
+                    { texto: "Una mujer tejiendo con hilos de colores", destino: "guajira" },
+                    { texto: "Una taza de café rodeado de verdes cafetales", destino: "ejeCafetero" }
+                ]
+            },
+            {
+                pregunta: "Si pudieras escuchar una sola cosa en tu viaje, ¿qué elegirías?",
+                opciones: [
+                    { texto: "El canto de los pájaros amazónicos", destino: "amazonas" },
+                    { texto: "El viento soplando entre dunas", destino: "guajira" },
+                    { texto: "El murmullo de un río sagrado", destino: "putumayo" },
+                    { texto: "El sonido de las manos trabajando la tierra", destino: "boyaca" }
+                ]
+            },
+            {
+                pregunta: "¿Qué valor humano quieres cultivar con este viaje?",
+                opciones: [
+                    { texto: "Resiliencia", destino: "caqueta" },
+                    { texto: "Comunidad", destino: "boyaca" },
+                    { texto: "Espiritualidad", destino: "putumayo" },
+                    { texto: "Tradición", destino: "narino" }
+                ]
+            },
+            {
+                pregunta: "¿Qué lugar elegirías para despertar cada mañana?",
+                opciones: [
+                    { texto: "Una cabaña de madera en la selva", destino: "amazonas" },
+                    { texto: "Una ranchería en el desierto", destino: "guajira" },
+                    { texto: "Una choza indígena en la montaña", destino: "sierraNevada" },
+                    { texto: "Una finca cafetera", destino: "ejeCafetero" }
+                ]
+            },
+            {
+                pregunta: "¿Qué frase te describe más como viajero?",
+                opciones: [
+                    { texto: "\"Quiero explorar lo desconocido\"", destino: "amazonas" },
+                    { texto: "\"Quiero descubrir raíces culturales\"", destino: "guajira" },
+                    { texto: "\"Quiero sentir lo sagrado de la tierra\"", destino: "sierraNevada" },
+                    { texto: "\"Quiero saborear la vida sencilla\"", destino: "boyaca" }
+                ]
+            },
+            {
+                pregunta: "¿Qué detalle te llenaría más el corazón?",
+                opciones: [
+                    { texto: "Ver un delfín rosado saltar", destino: "amazonas" },
+                    { texto: "Compartir una canción tradicional", destino: "guajira" },
+                    { texto: "Sentir la energía de una montaña ancestral", destino: "sierraNevada" },
+                    { texto: "Aprender el arte de un maestro artesano", destino: "narino" }
+                ]
+            },
+            {
+                pregunta: "¿Qué enseñanza quieres traer de regreso a tu vida cotidiana?",
+                opciones: [
+                    { texto: "Que la selva es una maestra", destino: "caqueta" },
+                    { texto: "Que la espiritualidad abre caminos", destino: "putumayo" },
+                    { texto: "Que la tierra campesina enseña humildad", destino: "boyaca" },
+                    { texto: "Que el café conecta personas", destino: "ejeCafetero" }
+                ]
+            }
+        ];
+
+        // Objeto para almacenar los puntos
+        let puntos = {};
+
+        // Inicializar puntos en 0 para cada destino
+        for (let destino in destinos) {
+            puntos[destino] = 0;
+        }
+
+        // Función para generar el HTML de las preguntas
+        function generarPreguntas() {
+            const form = document.getElementById("testForm");
+            
+            preguntas.forEach((pregunta, index) => {
+                const section = document.createElement("section");
+                section.className = "pregunta";
+                section.innerHTML = `
+                    <h3>Pregunta ${index + 1} de ${preguntas.length}</h3>
+                    <p class="pregunta-texto">${pregunta.pregunta}</p>
+                    <div class="opciones">
+                        ${pregunta.opciones.map((opcion, oIndex) => `
+                            <div class="opcion">
+                                <input type="radio" 
+                                       id="p${index}_${oIndex}" 
+                                       name="pregunta${index}" 
+                                       value="${opcion.destino}"
+                                       required>
+                                <label for="p${index}_${oIndex}">${opcion.texto}</label>
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+                form.appendChild(section);
+            });
+
+            const submitButton = document.createElement("button");
+            submitButton.type = "submit";
+            submitButton.className = "btn-submit";
+            submitButton.textContent = "Descubrir mi destino";
+            form.appendChild(submitButton);
+        }
+
+        // Función para calcular resultados
+        function calcularResultados(event) {
+            event.preventDefault();
+            
+            // Verificar que todas las preguntas tengan respuesta
+            const totalPreguntas = preguntas.length;
+            const respondidas = document.querySelectorAll("input[type=\"radio\"]:checked").length;
+            
+            if (respondidas < totalPreguntas) {
+                alert("Por favor responde todas las preguntas antes de continuar");
+                return;
+            }
+            
+            // Resetear puntos
+            for (let destino in puntos) {
+                puntos[destino] = 0;
+            }
+
+            // Contar puntos
+            preguntas.forEach((_, index) => {
+                const seleccionada = document.querySelector(`input[name="pregunta${index}"]:checked`);
+                if (seleccionada) {
+                    puntos[seleccionada.value]++;
+                }
+            });
+
+            // Encontrar el(los) destino(s) con más puntos
+            const maxPuntos = Math.max(...Object.values(puntos));
+            const destinosGanadores = Object.entries(puntos)
+                .filter(([_, puntos]) => puntos === maxPuntos)
+                .map(([destino, _]) => destino)
+                .slice(0, 2); // Mostrar máximo 2 destinos en caso de empate
+
+            mostrarResultados(destinosGanadores);
+        }
+
+        // Función para mostrar resultados
+        function mostrarResultados(destinosGanadores) {
+            const resultContent = document.getElementById("resultContent");
+            const resultCard = document.getElementById("resultCard");
+            const testForm = document.getElementById("testForm");
+
+            let html = "";
+            destinosGanadores.forEach((destino, index) => {
+                const destinoInfo = destinos[destino];
+                html += `
+                    <div class="destino-ganador ${index === 1 ? "destino-empate" : ""}">
+                        <h3>${destinoInfo.nombre}</h3>
+                        <p class="anfitrion">Tu anfitrión: ${destinoInfo.anfitrion}</p>
+                        <p class="descripcion">${destinoInfo.descripcion}</p>
+                    </div>
+                `;
+            });
+
+            resultContent.innerHTML = html;
+            testForm.classList.add("hidden");
+            resultCard.classList.remove("hidden");
+
+            // Scroll al inicio de los resultados
+            resultCard.scrollIntoView({ behavior: "smooth" });
+        }
+
+        // Función para reiniciar el test
+        function reiniciarTest() {
+            const testForm = document.getElementById("testForm");
+            const resultCard = document.getElementById("resultCard");
+            
+            testForm.reset();
+            testForm.classList.remove("hidden");
+            resultCard.classList.add("hidden");
+
+            // Scroll al inicio del test
+            document.querySelector(".test-header").scrollIntoView({ behavior: "smooth" });
+        }
+
+        // Inicializar el test
+        document.addEventListener("DOMContentLoaded", () => {
+            generarPreguntas();
+            document.getElementById("testForm").addEventListener("submit", calcularResultados);
+            document.getElementById("retakeTest").addEventListener("click", reiniciarTest);
+        });
+    </script>
+</body>
+</html>
